@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Dinner invitation 💌</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    try { var tg = window.Telegram && window.Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#ffb3d1"); } } catch(e){}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --pink:#ff2e7a; --deep:#d6336c; }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; min-height:100dvh;
+      display:grid; place-items:center; overflow:hidden;
+      color:#3a2230;
+      font-family:'Poppins', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:linear-gradient(135deg,#ffe0ee 0%, #ffc9e0 38%, #ffb3d1 68%, #ff9ec7 100%);
+      background-size:220% 220%; animation:bgShift 16s ease infinite;
+    }
+    @keyframes bgShift{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+    /* Background hearts */
+    .sky{ position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+    .sky span{ position:absolute; bottom:-46px; opacity:0; animation:rise linear infinite; filter:drop-shadow(0 6px 8px rgba(255,46,122,.22)); }
+    @keyframes rise{
+      0%{ transform:translateY(0) scale(.7) rotate(0); opacity:0; }
+      12%{ opacity:.6; } 88%{ opacity:.45; }
+      100%{ transform:translateY(-118vh) scale(1.1) rotate(28deg); opacity:0; }
+    }
+
+    .card{
+      position:relative; z-index:1;
+      width:min(430px, 92vw); min-height:min(470px, 84vh);
+      display:flex; align-items:center; justify-content:center;
+      padding:34px 24px 30px; border-radius:30px;
+      background:rgba(255,255,255,.66);
+      backdrop-filter:blur(20px) saturate(150%); -webkit-backdrop-filter:blur(20px) saturate(150%);
+      border:1px solid rgba(255,255,255,.7);
+      box-shadow:0 30px 70px -22px rgba(214,51,108,.5), 0 10px 24px rgba(0,0,0,.05);
+      overflow:hidden;
+    }
+
+    /* Screens */
+    .screen{ display:none; width:100%; flex-direction:column; align-items:center; gap:14px; }
+    .screen.active{ display:flex; animation:screenIn .45s ease both; }
+    @keyframes screenIn{ from{ opacity:0; transform:translateY(16px) scale(.98); } to{ opacity:1; transform:none; } }
+
+    /* Heart mascot */
+    .mascot{ position:relative; display:grid; place-items:center; width:118px; height:112px; margin-bottom:2px; }
+    .mascot::after{ content:""; position:absolute; width:118px; height:118px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,46,122,.4), transparent 62%); animation:glow 1.35s ease-in-out infinite; z-index:0; }
+    @keyframes glow{ 0%,100%{ transform:scale(1); opacity:.55; } 50%{ transform:scale(1.18); opacity:.9; } }
+    .heart-shape{ position:relative; z-index:1; width:84px; height:76px; animation:beat 1.35s ease-in-out infinite; filter:drop-shadow(0 12px 22px rgba(255,20,102,.45)); }
+    .heart-shape::before, .heart-shape::after{ content:""; position:absolute; top:0; left:42px; width:42px; height:68px;
+      background:linear-gradient(160deg,#ff77ab 0%, #ff2e7a 55%, #ff1466 100%); border-radius:42px 42px 0 0; transform:rotate(-45deg); transform-origin:0 100%; }
+    .heart-shape::after{ left:0; transform:rotate(45deg); transform-origin:100% 100%; }
+    @keyframes beat{ 0%,100%{transform:scale(1)} 15%{transform:scale(1.13)} 30%{transform:scale(.97)} 45%{transform:scale(1.07)} 60%{transform:scale(1)} }
+
+    .eyebrow{ margin:4px 0 0; font-size:12.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--deep); opacity:.85; }
+    h1{ margin:0; text-align:center; font-weight:800; line-height:1.22; letter-spacing:-.5px;
+      font-size:clamp(22px, 6.2vw, 30px);
+      background:linear-gradient(90deg,#e01e63,#ff5c9d); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .sub{ margin:2px 0 0; text-align:center; font-size:16px; font-weight:600; color:var(--deep); }
+
+    .row{ display:flex; gap:16px; margin-top:12px; flex-wrap:wrap; justify-content:center; }
+
+    .btn{ font-family:inherit; font-weight:700; border:0; border-radius:999px; cursor:pointer;
+      transition:transform .14s ease, box-shadow .2s ease, background .15s ease, color .15s ease;
+      user-select:none; -webkit-tap-highlight-color:transparent; }
+    .btn.primary{ position:relative; overflow:hidden; color:#fff; padding:15px 42px; font-size:18px;
+      background:linear-gradient(135deg,#ff5c9d,#ff2e7a 55%,#ff1466);
+      box-shadow:0 16px 32px -8px rgba(255,20,102,.6), inset 0 1px 0 rgba(255,255,255,.45); }
+    .btn.primary::after{ content:""; position:absolute; top:0; left:-70%; width:45%; height:100%;
+      background:linear-gradient(120deg, transparent, rgba(255,255,255,.55), transparent); transform:skewX(-20deg); animation:shine 3.4s ease-in-out infinite; }
+    @keyframes shine{ 0%,58%{left:-70%} 100%{left:140%} }
+    .btn.primary:hover{ transform:translateY(-2px) scale(1.03); }
+    .btn.primary:active{ transform:translateY(1px) scale(.98); }
+    .btn.ghost{ background:rgba(255,255,255,.9); color:#9b2b57; padding:14px 30px; font-size:16px;
+      border:1px solid rgba(214,51,108,.16); box-shadow:0 8px 16px rgba(0,0,0,.07); }
+
+    /* Time chips */
+    .times{ gap:12px; }
+    .times .btn{ padding:15px 22px; font-size:17px; min-width:88px; }
+
+    /* Menu grid 3x3 */
+    .menu-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:100%; margin-top:8px; }
+    .food{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 6px; border-radius:18px;
+      background:rgba(255,255,255,.9); border:1px solid rgba(214,51,108,.12); cursor:pointer;
+      box-shadow:0 6px 14px rgba(0,0,0,.06); transition:transform .14s ease, box-shadow .2s ease; }
+    .food:hover{ transform:translateY(-2px); box-shadow:0 10px 20px rgba(214,51,108,.16); }
+    .food .emo{ font-size:27px; line-height:1; }
+    .food .nm{ font-size:11px; font-weight:700; color:#7a2b4d; text-align:center; }
+    .food .pr{ font-size:10px; font-weight:600; color:#b0678a; }
+
+    /* Wrong / correct feedback */
+    @keyframes shake{ 10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-8px)} 40%,60%{transform:translateX(8px)} }
+    .shake{ animation:shake .5s; }
+    .deny{ background:#ffd9e2 !important; color:#c81e4f !important; border-color:rgba(200,30,79,.3) !important; }
+    @keyframes pick{ 0%{transform:scale(1)} 40%{transform:scale(1.14)} 100%{transform:scale(1)} }
+    .pick{ animation:pick .35s; }
+    .picked{ background:linear-gradient(135deg,#ff5c9d,#ff1466) !important; color:#fff !important; border-color:transparent !important; }
+
+    /* Yes-burst hearts */
+    .heart{ position:fixed; width:14px; height:14px; background:#ff2e7a; transform:rotate(45deg); border-radius:3px;
+      pointer-events:none; will-change:transform,opacity; filter:drop-shadow(0 8px 10px rgba(255,46,122,.25)); z-index:9999; }
+    .heart:before, .heart:after{ content:""; position:absolute; width:14px; height:14px; background:#ff2e7a; border-radius:50%; }
+    .heart:before{ left:-7px; top:0; } .heart:after{ left:0; top:-7px; }
+    @keyframes floatUp{ 0%{transform:translate(0,0) rotate(45deg) scale(1); opacity:1;} 100%{transform:translate(var(--dx),var(--dy)) rotate(45deg) scale(var(--s)); opacity:0;} }
+
+    @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001s !important; } }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <main class="card" id="card">
+    <!-- 1) Dinner -->
+    <section class="screen active" id="s-dinner">
+      <div class="mascot" aria-hidden="true"><div class="heart-shape"></div></div>
+      <p class="eyebrow">💌 Invitation</p>
+      <h1 id="dinnerTitle">Shall we have dinner<br>one of these days?</h1>
+      <div class="row">
+        <button class="btn primary" id="dinnerYes" type="button">Yes 💖</button>
+        <button class="btn ghost" id="dinnerNo" type="button">No</button>
+      </div>
+    </section>
+
+    <!-- 2) Time -->
+    <section class="screen" id="s-time">
+      <p class="eyebrow">🕒 Pick a time</p>
+      <h1>What time works<br>for you?</h1>
+      <div class="row times" id="timeRow">
+        <button class="btn ghost" data-time="18:00" type="button">18:00</button>
+        <button class="btn ghost" data-time="19:00" data-correct="1" type="button">19:00</button>
+        <button class="btn ghost" data-time="20:00" type="button">20:00</button>
+      </div>
+    </section>
+
+    <!-- 3) Menu -->
+    <section class="screen" id="s-menu">
+      <p class="eyebrow">🍽️ Your choice</p>
+      <h1>What would you<br>like to eat?</h1>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- 4) Thanks -->
+    <section class="screen" id="s-thanks">
+      <div class="mascot" aria-hidden="true"><div class="heart-shape"></div></div>
+      <h1>Thank you 💖</h1>
+      <p class="sub" id="thanksSub">I'll call you 📞</p>
+    </section>
+  </main>
+
+  <script>
+    // ---- CONFIG ----
+    const GIRLFRIEND_NAME = "Nituuu";
+    // ----------------
+
+    const T = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+    // Background hearts
+    (function makeSky(){
+      const sky = document.getElementById("sky");
+      const e = ["💗","💕","💖","🩷","❤️","💝"];
+      for (let i=0;i<18;i++){
+        const s=document.createElement("span");
+        s.textContent=e[i%e.length];
+        s.style.left=(Math.random()*100)+"%";
+        s.style.fontSize=(14+Math.random()*22)+"px";
+        const d=(7+Math.random()*9);
+        s.style.animationDuration=d+"s";
+        s.style.animationDelay=(-Math.random()*d)+"s";
+        sky.appendChild(s);
+      }
+    })();
+
+    // Haptics + vibration
+    function buzz(kind){
+      try{ if (navigator.vibrate) navigator.vibrate(kind==="error" ? [45,35,45] : 25); }catch(e){}
+      try{
+        if (T && T.HapticFeedback){
+          if (kind==="error") T.HapticFeedback.notificationOccurred("error");
+          else if (kind==="success") T.HapticFeedback.notificationOccurred("success");
+          else T.HapticFeedback.impactOccurred("medium");
+        }
+      }catch(e){}
+    }
+
+    // Screen switch
+    function show(id){
+      document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    let wrongCount = 0;
+    const state = { time:"", food:"" };
+
+    function wrongPress(btn){
+      wrongCount++;
+      buzz("error");
+      btn.classList.remove("shake"); void btn.offsetWidth;
+      btn.classList.add("shake","deny");
+      setTimeout(()=>btn.classList.remove("shake","deny"), 550);
+    }
+    function correctPress(btn, cb){
+      buzz("success");
+      btn.classList.add("pick","picked");
+      setTimeout(cb, 380);
+    }
+
+    // 1) Dinner
+    document.getElementById("dinnerNo").addEventListener("click", (e)=> wrongPress(e.currentTarget));
+    document.getElementById("dinnerYes").addEventListener("click", (e)=>{
+      const r=e.currentTarget.getBoundingClientRect();
+      burstHearts(r.left+r.width/2, r.top+r.height/2);
+      correctPress(e.currentTarget, ()=> show("s-time"));
+    });
+
+    // 2) Time
+    document.querySelectorAll("#timeRow .btn").forEach(b=>{
+      b.addEventListener("click", (e)=>{
+        const btn=e.currentTarget;
+        if (btn.dataset.correct){
+          state.time = btn.dataset.time;
+          correctPress(btn, ()=> show("s-menu"));
+        } else {
+          wrongPress(btn);
+        }
+      });
+    });
+
+    // 3) Menu (9 items, cake in the center is the only clickable one)
+    const FOODS = [
+      {e:"🍕", n:"Pizza",   p:"$18"},
+      {e:"🍣", n:"Sushi",   p:"$40"},
+      {e:"🥩", n:"Steak",   p:"$45"},
+      {e:"🍝", n:"Pasta",   p:"$22"},
+      {e:"🍰", n:"Cake slice", p:"$3", correct:true},
+      {e:"🍔", n:"Burger",  p:"$15"},
+      {e:"🦞", n:"Lobster", p:"$60"},
+      {e:"🍤", n:"Shrimp",  p:"$38"},
+      {e:"🍗", n:"Chicken", p:"$20"},
+    ];
+    const grid=document.getElementById("menuGrid");
+    FOODS.forEach(f=>{
+      const d=document.createElement("div");
+      d.className="food";
+      d.innerHTML=`<span class="emo">${f.e}</span><span class="nm">${f.n}</span><span class="pr">${f.p}</span>`;
+      d.addEventListener("click", ()=>{
+        if (f.correct){
+          state.food = f.e+" "+f.n;
+          correctPress(d, ()=>{ finish(); });
+        } else {
+          wrongPress(d);
+        }
+      });
+      grid.appendChild(d);
+    });
+
+    // 4) Finish → thanks + send result
+    let done=false;
+    function finish(){
+      if (done) return; done=true;
+      show("s-thanks");
+      const cx=window.innerWidth/2, cy=window.innerHeight*0.42;
+      burstHearts(cx, cy);
+      setTimeout(()=>burstHearts(window.innerWidth*0.3, window.innerHeight*0.5), 220);
+      setTimeout(()=>burstHearts(window.innerWidth*0.7, window.innerHeight*0.5), 420);
+      buzz("success");
+      sendResult();
+    }
+
+    function sendResult(){
+      try{
+        const initData = T ? T.initData : "";
+        const body = new URLSearchParams({
+          answer:"yes",
+          initData: initData || "",
+          name: GIRLFRIEND_NAME,
+          time: state.time,
+          food: state.food,
+          wrong_count: String(wrongCount),
+        });
+        fetch("result.php", { method:"POST", body }).catch(()=>{});
+      }catch(e){}
+    }
+
+    // Hearts burst
+    function burstHearts(ox, oy){
+      for (let i=0;i<26;i++){
+        const h=document.createElement("div"); h.className="heart";
+        h.style.left=`${ox-7}px`; h.style.top=`${oy-7}px`;
+        h.style.setProperty("--dx",(Math.random()*220-110).toFixed(0)+"px");
+        h.style.setProperty("--dy",(-1*(Math.random()*240+120)).toFixed(0)+"px");
+        h.style.setProperty("--s",(Math.random()*0.8+0.7).toFixed(2));
+        const dur=(Math.random()*450+650).toFixed(0);
+        h.style.animation=`floatUp ${dur}ms ease-out forwards`;
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(), dur);
+      }
+    }
+  </script>
+</body>
+</html>

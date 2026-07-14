@@ -1,0 +1,6 @@
+# Secrets — never commit the real token
+config.php
+
+# Logs & temp
+*.log
+debug_log.txt
